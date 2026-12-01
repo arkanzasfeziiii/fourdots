@@ -246,3 +246,16 @@ section{position:relative}
 .menu-page .tabs{top:0}
 .fav-card--croissant{background:linear-gradient(160deg,#F6EEDC,#EADBB8);color:var(--forest)}
 .fav-card--croissant img{height:auto;mix-blend-mode:multiply;filter:none;width:64%;inset-inline-start:18%;top:4%}
+/* faq */
+.faq{background:var(--cream)}
+.faq__wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(30px,6vw,90px);align-items:start}
+@media (max-width:860px){.faq__wrap{grid-template-columns:1fr}}
+.faq__list{display:flex;flex-direction:column;gap:12px}
+.faq__item{background:var(--paper);border-radius:22px;box-shadow:0 1px 0 rgba(18,63,53,.06),0 20px 40px -34px rgba(18,63,53,.5)}
+.faq__item summary{list-style:none;cursor:pointer;padding:20px 24px;font-weight:800;font-size:18px;color:var(--forest);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq__item summary::-webkit-details-marker{display:none}
+.faq__item summary::after{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--sage-2);box-shadow:0 0 0 6px rgba(200,217,195,.35);transition:background .3s,transform .4s var(--ease-spring)}
+.faq__item[open] summary::after{background:var(--forest);transform:scale(1.15)}
+.faq__item p{margin:0;padding:0 24px 22px;color:var(--muted)}
+h1.hero__tag{margin:0}
+.mp-h1{margin:4px 0 0;font-size:20px;font-weight:850;color:var(--forest)}

@@ -120,7 +120,13 @@ def price_fa(p):
     return f"{p:,}".translate(FA_DIGITS).replace(",", "٬") + " تومان"
 
 
-def menu_html(data, img_prefix, heading_level="h2"):
+def img_size(name):
+    from PIL import Image
+    with Image.open(A / "img" / "menu" / f"{name}.webp") as im:
+        return im.size
+
+
+def menu_html(data, img_prefix, cat_tag="h3", item_tag="h4"):
     tabs = "".join(f'<button class="tab" role="tab" data-target="cat-{c["id"]}" aria-selected="{"true" if i == 0 else "false"}">'
                    f'{esc(c["fa"])}<span>{str(len([x for x in c["items"] if x.get("available", True)])).translate(FA_DIGITS)}</span></button>'
                    for i, c in enumerate(data["categories"]))
@@ -133,16 +139,16 @@ def menu_html(data, img_prefix, heading_level="h2"):
             desc = f'<p class="item__desc">{esc(it["desc"])}</p>' if it.get("desc") else ""
             price = f'<div class="item__price">{price_fa(it["price"])}</div>' if it.get("price") else ""
             items.append(
-                f'<article class="item rv"><div class="item__ph"><img src="{img_prefix}{it["img"]}.webp" alt="{esc(it["fa"])}" '
-                f'loading="lazy" decoding="async" width="480" height="480"></div><div class="item__body">'
-                f'<h4 class="item__name">{esc(it["fa"])}</h4><span class="item__en">{esc(it["en"])}</span>{desc}{price}</div></article>')
-        cats.append(f'<div class="menu-cat" id="cat-{c["id"]}"><h3 class="menu-cat__title">{esc(c["fa"])} <small>{esc(c["en"])}</small></h3>'
+                f'<article class="item rv"><div class="item__ph"><img src="{img_prefix}{it["img"]}.webp" alt="{esc(it["fa"])} ({esc(it["en"])}) در کافه فوردات" '
+                f'loading="lazy" decoding="async" width="{img_size(it["img"])[0]}" height="{img_size(it["img"])[1]}"></div><div class="item__body">'
+                f'<{item_tag} class="item__name">{esc(it["fa"])}</{item_tag}><span class="item__en">{esc(it["en"])}</span>{desc}{price}</div></article>')
+        cats.append(f'<div class="menu-cat" id="cat-{c["id"]}"><{cat_tag} class="menu-cat__title">{esc(c["fa"])} <small>{esc(c["en"])}</small></{cat_tag}>'
                     f'<div class="menu-grid">{"".join(items)}</div></div>')
     return f'<div class="tabs" role="tablist" aria-label="دسته‌های منو">{tabs}</div>{"".join(cats)}'
 
 
 # ------------------------------------------------------------------ head
-def head(title, desc, path, prefix, extra=""):
+def head(title, desc, path, prefix, extra="", ld_extra=()):
     url = SITE + path
     ld = {
         "@context": "https://schema.org", "@type": "CafeOrCoffeeShop",
@@ -153,7 +159,15 @@ def head(title, desc, path, prefix, extra=""):
         "address": {"@type": "PostalAddress", "streetAddress": "علامه طباطبایی جنوبی، نبش خیابان ۳۸ شرقی",
                     "addressLocality": "سعادت‌آباد، تهران", "addressRegion": "تهران", "addressCountry": "IR"},
         "geo": {"@type": "GeoCoordinates", "latitude": LAT, "longitude": LON},
+        "hasMap": MAPS[2][4],
+        "description": "کافه بیکری در سعادت‌آباد تهران؛ قهوه تخصصی، نان و شیرینی تازه، شیک، اسموتی و فوکاچیا.",
+        "photo": [SITE + f"assets/img/menu/{n}.webp" for n in ("latte", "pistachio-croissant", "iced-matcha", "smoked-beef-focaccia")],
     }
+    ld["@id"] = SITE + "#cafe"
+    graph = [{"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": "فوردات | Four Dots Café Bakery",
+              "inLanguage": "fa-IR", "publisher": {"@id": SITE + "#cafe"}},
+             {k: v for k, v in ld.items() if k != "@context"}, *ld_extra]
+    ld = {"@context": "https://schema.org", "@graph": graph}
     return f"""<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -171,7 +185,15 @@ def head(title, desc, path, prefix, extra=""):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:image:alt" content="لوگوی فوردات کافه بیکری">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{SITE}assets/og.png">
+<meta name="geo.region" content="IR-23"><meta name="geo.placename" content="سعادت‌آباد، تهران">
+<meta name="geo.position" content="{LAT};{LON}"><meta name="ICBM" content="{LAT}, {LON}">
+{VERIFY}
 <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{prefix}assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
@@ -214,17 +236,16 @@ def index_page(menu):
     story_wordmark = inline_logo("forest", parts=("wordmark",), label="For dots")
     title = "فوردات | کافه بیکری در سعادت‌آباد — Four Dots Café Bakery"
     desc = "فوردات، کافه بیکری در سعادت‌آباد تهران: قهوه تخصصی، نان و شیرینی تازه، شیک و اسموتی. منو، آدرس و مسیریابی."
-    return head(title, desc, "", "") + f"""<body>
+    return head(title, desc, "", "", ld_extra=[faq_ld()]) + f"""<body>
 <a class="sr-only" href="#menu">رفتن به منو</a>
 {nav("./", "#menu")}
 <main>
 <section class="hero" id="top">
 {pattern()}<div class="hero__veil"></div>
 <div class="wrap hero__in">
-<h1 class="sr-only">فوردات کافه بیکری، Four Dots Café Bakery</h1>
 {inline_logo("forest", cls="hero__logo")}
 <p class="hero__story latin">Our story, told in dots</p>
-<p class="hero__tag">قهوه تخصصی <i></i> نان و شیرینی تازه</p>
+<h1 class="hero__tag"><span class="sr-only">فوردات، کافه بیکری در سعادت‌آباد تهران: </span>قهوه تخصصی <i></i> نان و شیرینی تازه <i></i> سعادت‌آباد</h1>
 <div class="hero__cta"><a class="btn btn--solid" href="#menu">{ICON['menu']}دیدن منو</a><a class="btn btn--ghost" href="#visit">{ICON['pin']}مسیریابی</a></div>
 </div>
 <a class="hero__scroll" href="#story" aria-label="ادامه"><span></span></a>
@@ -236,7 +257,7 @@ def index_page(menu):
 <div>
 <p class="eyebrow rv">داستان ما</p>
 <h2 class="h2 rv">داستان‌مان را<br>با <em>چهار نقطه</em> می‌گوییم</h2>
-<p class="lead rv">یک کافه‌بیکری کوچک در سعادت‌آباد. قهوه را تخصصی دم می‌کنیم، نان و شیرینی هر روز تازه از تنور درمی‌آید، و آخرهفته‌ها جای تو و سفارش همیشگی‌ات خالی نمی‌ماند.</p>
+<p class="lead rv">یک کافه‌بیکری کوچک در سعادت‌آباد تهران، خیابان علامه طباطبایی جنوبی. قهوه را تخصصی دم می‌کنیم، نان و شیرینی هر روز تازه از تنور درمی‌آید، و آخرهفته‌ها جای تو و سفارش همیشگی‌ات خالی نمی‌ماند.</p>
 <div class="story__name rv">{story_wordmark}<p>اسم ما یک غلط‌گیری است: <span class="latin">For dots</span>، با یک <b>u</b> که بعداً جا خورد و یک <b>s</b> که خط خورد. یعنی <span class="latin">Four Dots</span>، همان چهار نقطه.</p></div>
 </div>
 <div class="story__dots">
@@ -283,6 +304,7 @@ def index_page(menu):
 </div>
 </div></section>
 
+{faq_html()}
 <section class="sec qr" id="qr"><div class="wrap qr__grid">
 <div><p class="eyebrow rv">منوی دیجیتال</p>
 <h2 class="h2 rv">منو، <em>همیشه دمِ دست</em></h2>
@@ -294,6 +316,60 @@ def index_page(menu):
 """ + footer("")
 
 
+FAQ = [
+    ("فوردات کجاست؟", f"{CAFE['address_fa']}، نزدیک بلوار فرهنگ. برای مسیریابی می‌توانید از نشان، بلد، گوگل مپ یا ویز استفاده کنید."),
+    ("در فوردات چه چیزهایی سرو می‌شود؟", "قهوه تخصصی (لاته، آمریکانو و نوشیدنی‌های سرد بر پایه‌ی اسپرسو)، ماچا، نُه طعم شیک، اسموتی، دمنوش، فوکاچیا، کروسان پسته، چیزکیک سن‌سباستین و نان و شیرینی تازه."),
+    ("منوی فوردات را کجا ببینم؟", "منوی کامل با عکس همه‌ی آیتم‌ها در صفحه‌ی منوی همین سایت است. QR روی لیوان‌ها و بسته‌ها هم همین منو را باز می‌کند."),
+    ("اسم فوردات یعنی چه؟", "فوردات همان Four Dots است، یعنی چهار نقطه‌ی لوگو. روی تابلو For dots نوشته شده؛ یک u بعداً اضافه شده و s خط خورده."),
+    ("چطور با فوردات در ارتباط باشم؟", "از طریق دایرکت اینستاگرام فوردات به نشانی fourdots_bakery@."),
+]
+
+
+def faq_html():
+    items = "".join(f'<details class="faq__item rv"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in FAQ)
+    return (f'<section class="sec faq" id="faq"><div class="wrap faq__wrap"><div><p class="eyebrow rv">سؤال‌های پرتکرار</p>'
+            f'<h2 class="h2 rv">درباره‌ی <em>فوردات</em></h2></div><div class="faq__list">{items}</div></div></section>')
+
+
+def faq_ld():
+    return {"@type": "FAQPage", "@id": SITE + "#faq", "inLanguage": "fa-IR",
+            "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
+
+
+def menu_ld(menu):
+    secs = []
+    for c in menu["categories"]:
+        items = []
+        for it in c["items"]:
+            if not it.get("available", True):
+                continue
+            mi = {"@type": "MenuItem", "name": it["fa"], "alternateName": it["en"],
+                  "image": SITE + f"assets/img/menu/{it['img']}.webp"}
+            if it.get("desc"):
+                mi["description"] = it["desc"]
+            if it.get("price"):  # menu.json prices are toman; schema needs ISO 4217 (rial)
+                mi["offers"] = {"@type": "Offer", "price": it["price"] * 10, "priceCurrency": "IRR"}
+            items.append(mi)
+        secs.append({"@type": "MenuSection", "name": c["fa"], "alternateName": c["en"], "hasMenuItem": items})
+    return [{"@type": "Menu", "@id": SITE + "menu/#menu", "name": "منوی فوردات", "url": SITE + "menu/", "inLanguage": "fa-IR",
+             "hasMenuSection": secs},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "فوردات", "item": SITE},
+                {"@type": "ListItem", "position": 2, "name": "منو", "item": SITE + "menu/"}]}]
+
+
+def write_sitemap(menu):
+    import datetime
+    today = datetime.date.today().isoformat()
+    imgs = "".join(f"<image:image><image:loc>{SITE}assets/img/menu/{it['img']}.webp</image:loc></image:image>"
+                   for c in menu["categories"] for it in c["items"] if it.get("available", True))
+    (DOCS / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
+        f"<url><loc>{SITE}</loc><lastmod>{today}</lastmod><image:image><image:loc>{SITE}assets/og.png</image:loc></image:image></url>"
+        f"<url><loc>{SITE}menu/</loc><lastmod>{today}</lastmod>{imgs}</url></urlset>\n", encoding="utf8")
+
+
 def menu_page(menu):
     title = "منوی فوردات | Four Dots Café Bakery Menu"
     desc = "منوی کامل فوردات: نوشیدنی گرم و سرد، شیک، فوکاچیا و کروسان."
@@ -301,11 +377,11 @@ def menu_page(menu):
     links = (f'<div class="hero__cta" style="opacity:1;transform:none"><a class="btn btn--solid" href="../#visit">{ICON["pin"]}مسیریابی</a>'
              f'<a class="btn btn--ghost" href="{CAFE["instagram"]}" target="_blank" rel="noopener">{ICON["ig"]}اینستاگرام</a>'
              f'<a class="btn btn--ghost" href="../">{ICON["home"]}صفحه اصلی</a></div>')
-    return head(title, desc, "menu/", "../") + f"""<body class="menu-page">
+    return head(title, desc, "menu/", "../", ld_extra=menu_ld(menu)) + f"""<body class="menu-page">
 <main>
-<div class="wrap mp-top"><a href="../" aria-label="صفحه اصلی فوردات">{logo}</a><p>{esc(CAFE['address_short'])}</p></div>
-<section class="menu-sec" id="menu"><div class="wrap"><h1 class="sr-only">منوی فوردات</h1>
-{menu_html(menu, "../assets/img/menu/").replace('top:72px', 'top:0')}
+<div class="wrap mp-top"><a href="../" aria-label="صفحه اصلی فوردات">{logo}</a><h1 class="mp-h1">منوی کافه بیکری فوردات</h1><p>{esc(CAFE['address_short'])}</p></div>
+<section class="menu-sec" id="menu"><div class="wrap">
+{menu_html(menu, "../assets/img/menu/", "h2", "h3").replace('top:72px', 'top:0')}
 </div></section>
 <div class="wrap mp-foot">{links}</div>
 </main>
@@ -361,6 +437,9 @@ body{{width:1200px;height:630px;background:#123F35;display:flex;align-items:cent
 
 
 VERSION = "1"
+INDEXNOW_KEY = "f0d7a3c2b9e84d51a6c3e2f1d0b9a8c7"
+# Search Console / Bing verification: paste the <meta> tags they give you here, then rebuild.
+VERIFY = ""
 
 
 def main():
@@ -384,9 +463,8 @@ def main():
     shutil.copy(BRAND / "qr" / "fourdots-qr-forest.png", q / "fourdots-menu-qr.png")
     (DOCS / ".nojekyll").write_text("", encoding="utf8")
     (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n", encoding="utf8")
-    (DOCS / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        f"<url><loc>{SITE}</loc></url><url><loc>{SITE}menu/</loc></url></urlset>\n", encoding="utf8")
+    write_sitemap(menu)
+    (DOCS / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf8")
     if "--no-raster" not in sys.argv:
         icons_and_og()
     print("ok", VERSION, SITE)
