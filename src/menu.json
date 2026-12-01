@@ -1,0 +1,55 @@
+{
+  "_note": "Menu source of truth. Add a price as a number in toman (e.g. \"price\": 185000) and rebuild; items without a price show no price. Set \"available\": false to hide an item.",
+  "categories": [
+    {
+      "id": "hot", "fa": "نوشیدنی گرم", "en": "Hot Drinks",
+      "items": [
+        {"img": "latte", "fa": "لاته", "en": "Latte", "desc": "اسپرسو عربیکا، شیر بخاردیده و لایه‌ای نازک از فوم شیر"},
+        {"img": "americano", "fa": "آمریکانو", "en": "Americano", "desc": "اسپرسو عربیکا و آب داغ"},
+        {"img": "brewed-tea", "fa": "چای دمی", "en": "Brewed Tea", "desc": ""},
+        {"img": "hot-chocolate", "fa": "هات چاکلت", "en": "Hot Chocolate", "desc": ""},
+        {"img": "white-chocolate", "fa": "وایت چاکلت", "en": "White Chocolate", "desc": ""}
+      ]
+    },
+    {
+      "id": "iced", "fa": "نوشیدنی سرد", "en": "Iced Drinks",
+      "items": [
+        {"img": "iced-latte", "fa": "آیس لته", "en": "Iced Latte", "desc": "اسپرسو عربیکا، شیر سرد و یخ"},
+        {"img": "iced-americano", "fa": "آیس آمریکانو", "en": "Iced Americano", "desc": "اسپرسو عربیکا، آب سرد و یخ"},
+        {"img": "iced-caramel-macchiato", "fa": "آیس کارامل ماکیاتو", "en": "Iced Caramel Macchiato", "desc": "اسپرسو عربیکا، سیروپ و سس کارامل، شیر سرد و یخ"},
+        {"img": "iced-mocha", "fa": "آیس موکا", "en": "Iced Mocha", "desc": "اسپرسو عربیکا، سس شکلات، شیر سرد و یخ"},
+        {"img": "iced-lotus", "fa": "آیس لوتوس لته", "en": "Iced Lotus Latte", "desc": "اسپرسو عربیکا، کرم لوتوس، شیر سرد و یخ"},
+        {"img": "iced-matcha", "fa": "آیس ماچا لته", "en": "Iced Matcha Latte", "desc": "ماچا، شیر سرد و یخ"},
+        {"img": "iced-berry-matcha", "fa": "آیس ماچا بری لته", "en": "Iced Berry Matcha", "desc": "ماچا، سیروپ توت‌فرنگی، شیر سرد و یخ"},
+        {"img": "iced-mango-matcha", "fa": "آیس ماچا مانگو لته", "en": "Iced Mango Matcha", "desc": "ماچا، پوره انبه، شیر سرد و یخ"},
+        {"img": "iced-white-chocolate", "fa": "آیس وایت چاکلت", "en": "Iced White Chocolate", "desc": ""},
+        {"img": "iced-dark-chocolate", "fa": "آیس دارک چاکلت", "en": "Iced Dark Chocolate", "desc": ""},
+        {"img": "iced-chocolate", "fa": "آیس شکلات", "en": "Iced Chocolate", "desc": ""},
+        {"img": "frappe", "fa": "فراپه", "en": "Frappé", "desc": ""}
+      ]
+    },
+    {
+      "id": "shakes", "fa": "شیک", "en": "Shakes",
+      "items": [
+        {"img": "pistachio-espresso-shake", "fa": "شیک پسته اسپرسو", "en": "Pistachio Espresso Shake", "desc": "بستنی وانیلی، کرم پسته، اسپرسو، پسته و شیر"},
+        {"img": "tiramisu-shake", "fa": "شیک تیرامیسو", "en": "Tiramisu Shake", "desc": "بستنی وانیلی، اسپرسو، کرم تیرامیسو، پودر کاکائو و شیر"},
+        {"img": "lotus-shake", "fa": "شیک لوتوس", "en": "Lotus Shake", "desc": "بستنی وانیلی، کرم لوتوس، بیسکویت لوتوس و شیر"},
+        {"img": "hazelnut-shake", "fa": "شیک فندق", "en": "Hazelnut Shake", "desc": "بستنی وانیلی، کرم فندق، فندق و شیر"},
+        {"img": "caramel-shake", "fa": "شیک کارامل", "en": "Caramel Shake", "desc": "بستنی وانیلی، سس کارامل و شیر"},
+        {"img": "chocolate-shake", "fa": "شیک شکلات", "en": "Chocolate Shake", "desc": "بستنی شکلاتی، سس شکلات و شیر"},
+        {"img": "strawberry-shake", "fa": "شیک توت‌فرنگی", "en": "Strawberry Shake", "desc": "بستنی وانیلی، توت‌فرنگی، سیروپ توت‌فرنگی و شیر"},
+        {"img": "vanilla-shake", "fa": "شیک وانیل", "en": "Vanilla Shake", "desc": "بستنی وانیلی، سیروپ وانیل و شیر"},
+        {"img": "peanut-butter-shake", "fa": "شیک بادام‌زمینی", "en": "Peanut Butter Shake", "desc": ""}
+      ]
+    },
+    {
+      "id": "food", "fa": "ساندویچ و کروسان", "en": "Sandwiches & Croissant",
+      "items": [
+        {"img": "smoked-beef-focaccia", "fa": "فوکاچیا گوشت دودی", "en": "Smoked Beef Focaccia", "desc": "نان فوکاچیا، ژامبون گوشت دودی، پنیر چدار، کاهو و سس باربیکیو"},
+        {"img": "chicken-cheddar-focaccia", "fa": "فوکاچیا مرغ و چدار", "en": "Chicken & Cheddar Focaccia", "desc": "نان فوکاچیا، ژامبون مرغ، پنیر چدار، کاهو و سس خردل دست‌ساز"},
+        {"img": "turkey-pesto-focaccia", "fa": "فوکاچیا بوقلمون و پستو", "en": "Turkey Pesto Focaccia", "desc": "نان فوکاچیا، ژامبون سینه بوقلمون، پنیر چدار، ریحان ایتالیایی و سس پستوی دست‌ساز"},
+        {"img": "pistachio-croissant", "fa": "کروسان پسته", "en": "Pistachio Croissant", "desc": "کروسان با کرم و خلال پسته"}
+      ]
+    }
+  ]
+}

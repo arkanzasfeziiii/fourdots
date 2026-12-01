@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://arkanzasfeziiii.github.io/fourdots/sitemap.xml
